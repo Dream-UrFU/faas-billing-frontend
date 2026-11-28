@@ -346,6 +346,7 @@ export const handlers = [
     }
     const { api_key: _key, ...stored } = created
     db.functions.unshift(stored)
+    db.createdAt[created.id] = Date.now()
     return HttpResponse.json(created, { status: 201 })
   }),
 
@@ -358,7 +359,29 @@ export const handlers = [
     if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
       return validation([{ field: 'limit', message: 'limit: целое от 1 до 200' }])
     }
-    const items = (db.functionEvents[String(params.id)] ?? []).slice(0, limit)
+    const id = String(params.id)
+    const born = db.createdAt[id]
+    if (
+      born !== undefined &&
+      !db.functionEvents[id] &&
+      Date.now() - born >= db.FIRST_EVENT_DELAY_MS
+    ) {
+      db.functionEvents[id] = [
+        {
+          invocation_id: 'test-1',
+          start_ts: iso(born + 1000),
+          duration_ms: 120,
+          init_ms: 0,
+          memory_mb: 256,
+          vcpu: 0.25,
+          cold_start: false,
+          status: 'ok',
+          plan_version: 3,
+          cost: '0.0000013475',
+        },
+      ]
+    }
+    const items = (db.functionEvents[id] ?? []).slice(0, limit)
     return HttpResponse.json({ items, next_cursor: null })
   }),
 

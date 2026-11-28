@@ -142,6 +142,14 @@ export const topFunctions: TopFunction[] = [
   { function_id: FN_EMAIL, name: 'send-email', calls: 412000, cold_start_pct: 0.4, cost: '0.5076' },
 ]
 
+/**
+ * Новые функции: когда создана. Моки не видят настоящий curl, поэтому
+ * имитируют платформу: через FIRST_EVENT_DELAY_MS после создания у функции
+ * появляется первое событие, как после тестового запроса из онбординга.
+ */
+export const createdAt: Record<string, number> = {}
+export const FIRST_EVENT_DELAY_MS = 6000
+
 /** Стоимость одного события по v3: 10 знаков. */
 export const functionEvents: Record<string, FunctionEvent[]> = {
   [FN_RESIZE]: [
