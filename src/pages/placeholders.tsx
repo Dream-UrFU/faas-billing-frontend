@@ -45,22 +45,6 @@ export function FunctionDetailPage() {
   )
 }
 
-export function JournalPage() {
-  return (
-    <>
-      <PageHeader title="Журнал" />
-      <WipNotice
-        wireframe="W6"
-        items={[
-          'события со статусом: принято, дубль, отклонено',
-          'изменения тарифов',
-          'фильтры по функции, статусу и времени',
-        ]}
-      />
-    </>
-  )
-}
-
 export function NotFoundPage() {
   return (
     <Stack align="flex-start">

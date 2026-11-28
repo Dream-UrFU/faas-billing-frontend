@@ -1,11 +1,12 @@
 import { createBrowserRouter } from 'react-router'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { InvoicePage } from '../pages/invoices/InvoicePage'
+import { JournalPage } from '../pages/journal/JournalPage'
 import { OnboardingPage } from '../pages/onboarding/OnboardingPage'
 import { NewPlanPage } from '../pages/plans/NewPlanPage'
 import { PlanEditorPage } from '../pages/plans/PlanEditorPage'
 import { PlansPage } from '../pages/plans/PlansPage'
-import { FunctionDetailPage, FunctionsPage, JournalPage, NotFoundPage } from '../pages/placeholders'
+import { FunctionDetailPage, FunctionsPage, NotFoundPage } from '../pages/placeholders'
 import { AppLayout } from './layout/AppLayout'
 import { RouteError } from './RouteError'
 
