@@ -374,10 +374,6 @@ export const handlers = [
     await delay(LATENCY)
     if (!db.functions.some((f) => f.id === params.id)) return notFound('Функция')
     const url = new URL(request.url)
-    const limit = Number(url.searchParams.get('limit') ?? 50)
-    if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
-      return validation([{ field: 'limit', message: 'limit: целое от 1 до 200' }])
-    }
     const id = String(params.id)
     const born = db.createdAt[id]
     if (
@@ -414,8 +410,14 @@ export const handlers = [
         reason: null,
       })
     }
-    const items = (db.functionEvents[id] ?? []).slice(0, limit)
-    return HttpResponse.json({ items, next_cursor: null })
+    // Фильтр по start_ts, сортировка от новых к старым, курсор как у бэкенда.
+    const { start, end, details } = readPeriod(url, { required: false })
+    if (details.length) return validation(details)
+    const items = (db.functionEvents[id] ?? []).filter((e) => {
+      const at = Date.parse(e.start_ts)
+      return (Number.isNaN(start) || at >= start) && (Number.isNaN(end) || at < end)
+    })
+    return paginate(items, url.searchParams)
   }),
 
   // 11. Карточка функции

@@ -180,6 +180,56 @@ export const functionEvents: Record<string, FunctionEvent[]> = {
   ],
 }
 
+/**
+ * Свежие принятые события функции за последние ~30 часов: таблица «Последние
+ * события» на W2 не пустая. Стоимость по формуле контракта и ставкам v3
+ * (as_duration, округление 1 мс); во float, моку этого достаточно.
+ */
+function recentFunctionEvents(
+  seed: number,
+  memoryMb: number,
+  vcpu: number,
+  now: number,
+): FunctionEvent[] {
+  const base = Math.floor(now / 60_000) * 60_000
+  const gb = memoryMb / 1024
+  const events: FunctionEvent[] = []
+  for (let i = 0; i < 90; i++) {
+    const duration = 40 + ((i * 37 + seed * 11) % 180)
+    const cold = (i + seed) % 15 === 0
+    const init = cold ? 280 + ((i * 13) % 90) : 0
+    const warm =
+      0.0000002 +
+      duration * 0.000000001 +
+      (duration / 1000) * gb * 0.0000166 +
+      (duration / 1000) * vcpu * 0.000018
+    const coldCost = cold
+      ? init * 0.000000001 + (init / 1000) * (gb * 0.0000166 + vcpu * 0.000018)
+      : 0
+    events.push({
+      invocation_id: `${seed}-${(4096 + i).toString(16)}`,
+      start_ts: new Date(base - i * 20 * 60_000 - seed * 7000).toISOString(),
+      duration_ms: duration,
+      init_ms: init,
+      memory_mb: memoryMb,
+      vcpu,
+      cold_start: cold,
+      status: (i + seed) % 31 === 0 ? 'error' : 'ok',
+      plan_version: 3,
+      cost: (warm + coldCost).toFixed(10),
+    })
+  }
+  return events
+}
+
+const loadedAt = Date.now()
+functionEvents[FN_RESIZE] = [
+  ...recentFunctionEvents(1, 512, 0.5, loadedAt),
+  ...functionEvents[FN_RESIZE]!,
+]
+functionEvents[FN_EMAIL] = recentFunctionEvents(2, 128, 0.25, loadedAt)
+functionEvents[FN_AUTH] = recentFunctionEvents(3, 256, 0.25, loadedAt)
+
 const lineTypes = [
   { type: 'calls', unit: 'call', quantity: '1284500', rate: '0.0000002', amount: '0.2569' },
   { type: 'duration', unit: 'ms', quantity: '96120400', rate: '0.000000001', amount: '0.0961' },
@@ -324,7 +374,7 @@ export const journalEvents: JournalEvent[] = [
   },
 ]
 
-journalEvents.push(...recentJournal(Date.now()))
+journalEvents.push(...recentJournal(loadedAt))
 journalEvents.sort((a, b) => b.received_at.localeCompare(a.received_at))
 
 export const auditLog: AuditLogEntry[] = [
