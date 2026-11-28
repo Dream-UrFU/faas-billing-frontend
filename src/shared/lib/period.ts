@@ -33,3 +33,10 @@ export function periodOfMonth(key: string): Period {
   const [year, month] = key.split('-').map(Number) as [number, number]
   return monthPeriod(new Date(Date.UTC(year, month - 1, 1)))
 }
+
+/** Последние `count` месяцев, начиная с текущего: ["2026-11", "2026-10", ...]. */
+export function recentMonths(count: number, now = new Date()): string[] {
+  return Array.from({ length: count }, (_, i) =>
+    monthKey(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1))),
+  )
+}

@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { formatMonth } from '../../shared/lib/format'
 import { dashboardQueries } from './queries'
-import { recentMonths, type DashboardFilters as Filters } from './useDashboardFilters'
+import { recentMonths } from '../../shared/lib/period'
+import type { DashboardFilters as Filters } from './useDashboardFilters'
 
 const ALL = 'all'
 

@@ -1,6 +1,6 @@
 import { Group, Text } from '@mantine/core'
 import { useEffect, useState } from 'react'
-import { formatAgo } from '../../shared/lib/format'
+import { formatAgo } from '../lib/format'
 import classes from './FreshnessBadge.module.css'
 
 interface FreshnessBadgeProps {
