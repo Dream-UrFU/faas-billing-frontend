@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatAgo,
+  formatDay,
   formatInteger,
   formatMoney,
+  formatMonth,
   formatMs,
   formatPercent,
   formatPreciseMoney,
@@ -62,5 +65,25 @@ describe('числа', () => {
 
   it('форматирует миллисекунды', () => {
     expect(plain(formatMs(74.8))).toBe('75 мс')
+  })
+})
+
+describe('даты', () => {
+  it('форматирует день бакета по UTC', () => {
+    // 23:30 UTC — в Екатеринбурге уже следующий день, но бакет UTC
+    expect(plain(formatDay('2026-10-01T23:30:00.000Z'))).toBe('1 окт.')
+  })
+
+  it('называет месяц в именительном падеже', () => {
+    expect(formatMonth('2026-10')).toBe('октябрь 2026')
+  })
+
+  it('показывает, сколько прошло', () => {
+    const now = Date.parse('2026-10-28T13:30:10.000Z')
+    expect(formatAgo('2026-10-28T13:30:10.000Z', now)).toBe('сейчас')
+    expect(formatAgo('2026-10-28T13:30:05.000Z', now)).toBe('5 секунд назад')
+    expect(formatAgo('2026-10-28T13:28:10.000Z', now)).toBe('2 минуты назад')
+    expect(formatAgo('2026-10-28T10:30:10.000Z', now)).toBe('3 часа назад')
+    expect(formatAgo('2026-10-26T13:30:10.000Z', now)).toBe('позавчера')
   })
 })

@@ -21,3 +21,15 @@ export function monthPeriod(date: Date): Period {
 export function monthKey(date: Date): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
+
+const MONTH_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])$/
+
+export function isMonthKey(value: string | null | undefined): value is string {
+  return typeof value === 'string' && MONTH_KEY_RE.test(value)
+}
+
+/** Период месяца по ключу "2026-10". */
+export function periodOfMonth(key: string): Period {
+  const [year, month] = key.split('-').map(Number) as [number, number]
+  return monthPeriod(new Date(Date.UTC(year, month - 1, 1)))
+}

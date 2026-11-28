@@ -75,3 +75,45 @@ export function formatPercent(value: number, { signed = false } = {}): string {
 export function formatMs(value: number): string {
   return `${formatInteger(Math.round(value))} мс`
 }
+
+/* ---------- Даты ---------- */
+
+/** День бакета графика по UTC: "1 окт.". Сутки в API считаются по UTC. */
+const dayFormat = new Intl.DateTimeFormat(LOCALE, {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
+
+export function formatDay(iso: string): string {
+  return dayFormat.format(new Date(iso))
+}
+
+/** Расчётный месяц "2026-10": "октябрь 2026". */
+const monthFormat = new Intl.DateTimeFormat(LOCALE, {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+export function formatMonth(month: string): string {
+  // В родительном падеже ru-RU даёт «октября 2026 г.», поэтому берём части отдельно.
+  const parts = monthFormat.formatToParts(new Date(`${month}-01T00:00:00.000Z`))
+  const name = parts.find((p) => p.type === 'month')?.value ?? month
+  const year = parts.find((p) => p.type === 'year')?.value ?? ''
+  return `${name} ${year}`.trim()
+}
+
+const relativeFormat = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' })
+
+/** Сколько прошло с момента: "5 секунд назад", "2 минуты назад", "сейчас". */
+export function formatAgo(iso: string, now: number): string {
+  const seconds = Math.round((Date.parse(iso) - now) / 1000)
+  if (seconds > -1) return relativeFormat.format(0, 'second')
+  if (seconds > -60) return relativeFormat.format(seconds, 'second')
+  const minutes = Math.round(seconds / 60)
+  if (minutes > -60) return relativeFormat.format(minutes, 'minute')
+  const hours = Math.round(minutes / 60)
+  if (hours > -24) return relativeFormat.format(hours, 'hour')
+  return relativeFormat.format(Math.round(hours / 24), 'day')
+}
