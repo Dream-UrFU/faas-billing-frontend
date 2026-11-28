@@ -157,3 +157,15 @@ const timestampFormat = new Intl.DateTimeFormat(LOCALE, {
 export function formatTimestamp(iso: string): string {
   return timestampFormat.format(new Date(iso))
 }
+
+const eventCostFormat = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: 'RUB',
+  minimumFractionDigits: 10,
+  maximumFractionDigits: 10,
+})
+
+/** Стоимость одного события: всегда 10 знаков, как в API, чтобы столбец не прыгал. */
+export function formatEventCost(value: Decimal): string {
+  return eventCostFormat.format(assertDecimal(value))
+}

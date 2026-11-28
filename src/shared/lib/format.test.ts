@@ -4,6 +4,7 @@ import {
   formatDate,
   formatDateTime,
   formatDay,
+  formatEventCost,
   formatInteger,
   formatMoney,
   formatMonth,
@@ -101,5 +102,12 @@ describe('дата и время по UTC', () => {
 describe('formatTimestamp', () => {
   it('показывает момент события по UTC с секундами', () => {
     expect(plain(formatTimestamp('2026-10-28T13:30:02.310Z'))).toBe('28 окт., 13:30:02')
+  })
+})
+
+describe('formatEventCost', () => {
+  it('держит 10 знаков, чтобы столбец стоимостей был ровным', () => {
+    expect(plain(formatEventCost('0.000002579'))).toBe('0,0000025790 ₽')
+    expect(plain(formatEventCost('0.0000143825'))).toBe('0,0000143825 ₽')
   })
 })
