@@ -1,0 +1,77 @@
+import type { Decimal } from '../api/types'
+
+/**
+ * Форматирование чисел для интерфейса. Локаль одна, ru-RU:
+ * пробел между разрядами, запятая в дробной части, знак ₽ после суммы.
+ *
+ * Деньги приходят строкой ("0.000021") и форматируются без перевода во float:
+ * Intl.NumberFormat принимает строку как точное десятичное число.
+ */
+const LOCALE = 'ru-RU'
+
+const DECIMAL_RE = /^-?\d+(\.\d+)?$/
+
+function assertDecimal(value: Decimal): Intl.StringNumericLiteral {
+  if (!DECIMAL_RE.test(value)) throw new RangeError(`Не десятичное число: "${value}"`)
+  return value as Intl.StringNumericLiteral
+}
+
+const moneyFormat = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: 'RUB',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  roundingMode: 'halfExpand',
+})
+
+/**
+ * Для ставок и стоимости одного вызова: копеек мало,
+ * показываем значащие цифры (до 10 знаков после запятой).
+ */
+const preciseMoneyFormat = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: 'RUB',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 10,
+})
+
+/** Итоговые суммы: "142,37 ₽". Округление половины вверх, как в счёте. */
+export function formatMoney(value: Decimal): string {
+  return moneyFormat.format(assertDecimal(value))
+}
+
+/** Ставки и копеечные суммы: "0,0000002 ₽". */
+export function formatPreciseMoney(value: Decimal): string {
+  return preciseMoneyFormat.format(assertDecimal(value))
+}
+
+const integerFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 })
+
+/** Целые количества: "1 284 500". */
+export function formatInteger(value: number): string {
+  return integerFormat.format(value)
+}
+
+const decimalFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 })
+
+/** Дробные количества (ГБ·с, vCPU·с), строкой или числом: "48 060,2". */
+export function formatQuantity(value: Decimal | number): string {
+  return decimalFormat.format(typeof value === 'number' ? value : assertDecimal(value))
+}
+
+const percentFormat = new Intl.NumberFormat(LOCALE, {
+  maximumFractionDigits: 1,
+  signDisplay: 'auto',
+})
+
+/** Проценты, которые API отдаёт числом 0–100: "2,1 %". */
+export function formatPercent(value: number, { signed = false } = {}): string {
+  const text = percentFormat.format(value)
+  const sign = signed && value > 0 ? '+' : ''
+  return `${sign}${text} %`
+}
+
+/** Длительность в миллисекундах: "74 мс". */
+export function formatMs(value: number): string {
+  return `${formatInteger(Math.round(value))} мс`
+}
