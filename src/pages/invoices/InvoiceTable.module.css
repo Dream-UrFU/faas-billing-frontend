@@ -1,0 +1,28 @@
+.group th {
+  background-color: var(--mantine-color-ink-0);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.audit > td {
+  background-color: var(--mantine-color-ink-0);
+}
+
+.total th,
+.total td {
+  font-size: var(--mantine-font-size-md);
+  border-top: 2px solid var(--mantine-color-ink-2);
+}
+
+.chevron {
+  transition: transform 150ms ease-out;
+
+  &[data-expanded] {
+    transform: rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

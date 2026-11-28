@@ -45,21 +45,6 @@ export function FunctionDetailPage() {
   )
 }
 
-export function InvoicesPage() {
-  return (
-    <>
-      <PageHeader title="Счета" />
-      <WipNotice
-        wireframe="W5"
-        items={[
-          'строки счёта по версиям тарифа и итог',
-          'раскрытие строки до аудита расчёта: формула, версия тарифа, хэш',
-        ]}
-      />
-    </>
-  )
-}
-
 export function JournalPage() {
   return (
     <>
