@@ -1,12 +1,12 @@
 import { createBrowserRouter } from 'react-router'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
+import { OnboardingPage } from '../pages/onboarding/OnboardingPage'
 import {
   FunctionDetailPage,
   FunctionsPage,
   InvoicesPage,
   JournalPage,
   NotFoundPage,
-  OnboardingPage,
   PlansPage,
 } from '../pages/placeholders'
 import { AppLayout } from './layout/AppLayout'

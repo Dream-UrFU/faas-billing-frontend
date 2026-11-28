@@ -27,25 +27,6 @@ export function FunctionsPage() {
   )
 }
 
-export function OnboardingPage() {
-  return (
-    <>
-      <PageHeader
-        title="Подключение функции"
-        description="Три шага: функция, ключ, тестовое событие"
-      />
-      <WipNotice
-        wireframe="W4"
-        items={[
-          'название функции и выбор тарифа',
-          'API-ключ: показывается один раз, с кнопкой копирования',
-          'пример curl и ожидание первого события',
-        ]}
-      />
-    </>
-  )
-}
-
 export function FunctionDetailPage() {
   const { id } = useParams()
   return (
