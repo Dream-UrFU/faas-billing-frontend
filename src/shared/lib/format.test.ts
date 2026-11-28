@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatAgo,
+  formatDate,
+  formatDateTime,
   formatDay,
   formatInteger,
   formatMoney,
@@ -85,5 +87,12 @@ describe('даты', () => {
     expect(formatAgo('2026-10-28T13:28:10.000Z', now)).toBe('2 минуты назад')
     expect(formatAgo('2026-10-28T10:30:10.000Z', now)).toBe('3 часа назад')
     expect(formatAgo('2026-10-26T13:30:10.000Z', now)).toBe('позавчера')
+  })
+})
+
+describe('дата и время по UTC', () => {
+  it('подписывает UTC', () => {
+    expect(plain(formatDateTime('2026-12-01T00:00:00.000Z'))).toBe('1 дек. 2026 г., 00:00 UTC')
+    expect(plain(formatDate('2026-10-01T00:00:00.000Z'))).toBe('1 окт. 2026 г.')
   })
 })

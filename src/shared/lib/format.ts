@@ -117,3 +117,29 @@ export function formatAgo(iso: string, now: number): string {
   if (hours > -24) return relativeFormat.format(hours, 'hour')
   return relativeFormat.format(Math.round(hours / 24), 'day')
 }
+
+const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'UTC',
+})
+
+/** Момент по UTC с пометкой: "1 дек. 2026 г., 00:00 UTC". Границы тарифов и счетов — в UTC. */
+export function formatDateTime(iso: string): string {
+  return `${dateTimeFormat.format(new Date(iso))} UTC`
+}
+
+const dateFormat = new Intl.DateTimeFormat(LOCALE, {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** Дата по UTC: "1 окт. 2026 г.". */
+export function formatDate(iso: string): string {
+  return dateFormat.format(new Date(iso))
+}
