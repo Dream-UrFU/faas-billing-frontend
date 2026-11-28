@@ -45,24 +45,6 @@ export function FunctionDetailPage() {
   )
 }
 
-export function PlansPage() {
-  return (
-    <>
-      <PageHeader title="Тарифы" />
-      <WipNotice
-        wireframe="W3"
-        items={[
-          'ставки: за вызов, за мс, за ГБ·с, за vCPU·с',
-          'округление и минимальная длительность',
-          'политика cold start',
-          'калькулятор и история версий',
-          'сохранение только новой версией, задним числом нельзя',
-        ]}
-      />
-    </>
-  )
-}
-
 export function InvoicesPage() {
   return (
     <>

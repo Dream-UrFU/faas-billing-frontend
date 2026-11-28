@@ -1,13 +1,15 @@
 import { createBrowserRouter } from 'react-router'
 import { DashboardPage } from '../pages/dashboard/DashboardPage'
 import { OnboardingPage } from '../pages/onboarding/OnboardingPage'
+import { NewPlanPage } from '../pages/plans/NewPlanPage'
+import { PlanEditorPage } from '../pages/plans/PlanEditorPage'
+import { PlansPage } from '../pages/plans/PlansPage'
 import {
   FunctionDetailPage,
   FunctionsPage,
   InvoicesPage,
   JournalPage,
   NotFoundPage,
-  PlansPage,
 } from '../pages/placeholders'
 import { AppLayout } from './layout/AppLayout'
 import { RouteError } from './RouteError'
@@ -22,6 +24,8 @@ export const routes = [
       { path: 'functions/new', element: <OnboardingPage /> },
       { path: 'functions/:id', element: <FunctionDetailPage /> },
       { path: 'plans', element: <PlansPage /> },
+      { path: 'plans/new', element: <NewPlanPage /> },
+      { path: 'plans/:id', element: <PlanEditorPage /> },
       { path: 'invoices', element: <InvoicesPage /> },
       { path: 'journal', element: <JournalPage /> },
       { path: '*', element: <NotFoundPage /> },
