@@ -6,6 +6,11 @@ import type { ApiErrorBody, ApiErrorDetail } from './types'
  */
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
+/** Полный адрес API без /v1: для примеров запросов, которые пользователь запустит сам. */
+export function apiOrigin(): string {
+  return API_URL || window.location.origin
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly code: string

@@ -1,0 +1,25 @@
+.root {
+  position: relative;
+}
+
+.inline {
+  display: block;
+  padding: 10px 52px 10px 12px;
+  font-size: var(--mantine-font-size-sm);
+  /* Ключ длинный: переносим по любому символу, чтобы не было горизонтальной прокрутки. */
+  overflow-wrap: anywhere;
+}
+
+.block {
+  padding-right: 52px;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.6;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.button {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+}
