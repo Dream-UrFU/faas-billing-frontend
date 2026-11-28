@@ -216,6 +216,71 @@ export const lineIntermediate: Record<InvoiceLine['type'], Record<string, number
   cold_start: { cold_calls: 41200, init_billable_ms_sum: 13184000 },
 }
 
+/**
+ * Свежая история приёма за последние двое суток, чтобы журнал с фильтром
+ * «за 24 часа» был не пустым. Детерминированная: одинаковая при каждой загрузке
+ * в пределах одной минуты. Каждое 9-е событие — повтор, каждое 23-е — отказ.
+ */
+function recentJournal(now: number): JournalEvent[] {
+  const fns = [
+    { id: FN_RESIZE, name: 'resize-image' },
+    { id: FN_EMAIL, name: 'send-email' },
+    { id: FN_AUTH, name: 'auth-hook' },
+  ]
+  const rejections = [
+    { code: 'invalid_field', reason: 'duration_ms должен быть не меньше 0' },
+    { code: 'too_old', reason: 'start_ts старше 30 дней' },
+    { code: 'in_future', reason: 'start_ts позже чем через 5 минут' },
+  ]
+  const base = Math.floor(now / 60_000) * 60_000
+  const events: JournalEvent[] = []
+  for (let i = 0; i < 120; i++) {
+    const fn = fns[i % fns.length]!
+    const received = base - i * 23 * 60_000 - (i % 7) * 1000
+    const invocation = `inv-${(1000 + i).toString(16)}`
+    const start = new Date(received - 150).toISOString()
+    if (i % 23 === 11) {
+      const r = rejections[i % rejections.length]!
+      events.push({
+        received_at: new Date(received).toISOString(),
+        invocation_id: invocation,
+        function_id: fn.id,
+        function_name: fn.name,
+        start_ts: r.code === 'invalid_field' ? null : start,
+        status: 'rejected',
+        reason_code: r.code,
+        reason: r.reason,
+      })
+      continue
+    }
+    events.push({
+      received_at: new Date(received).toISOString(),
+      invocation_id: invocation,
+      function_id: fn.id,
+      function_name: fn.name,
+      start_ts: start,
+      status: 'accepted',
+      reason_code: null,
+      reason: null,
+    })
+    if (i % 9 === 4) {
+      // Повтор того же вызова через пару секунд: ретрай платформы.
+      events.unshift({
+        received_at: new Date(received + 2300).toISOString(),
+        invocation_id: invocation,
+        function_id: fn.id,
+        function_name: fn.name,
+        start_ts: start,
+        status: 'duplicate',
+        reason_code: i % 18 === 4 ? 'conflict' : 'duplicate',
+        reason: i % 18 === 4 ? 'повтор invocation_id с другими данными' : 'повтор invocation_id',
+      })
+    }
+  }
+  return events
+}
+
+/** Журнал приёма, от новых к старым по received_at. */
 export const journalEvents: JournalEvent[] = [
   {
     received_at: '2026-10-28T13:30:02.310Z',
@@ -258,6 +323,9 @@ export const journalEvents: JournalEvent[] = [
     reason: null,
   },
 ]
+
+journalEvents.push(...recentJournal(Date.now()))
+journalEvents.sort((a, b) => b.received_at.localeCompare(a.received_at))
 
 export const auditLog: AuditLogEntry[] = [
   {

@@ -211,6 +211,25 @@ function readActor(request: Request) {
   return actor ? actor.slice(0, 64) : 'operator'
 }
 
+/**
+ * Курсорная пагинация как у бэкенда: limit 1–200 (по умолчанию 50), курсор
+ * непрозрачный. Здесь это base64 от смещения; фронт его не разбирает.
+ */
+function paginate<T>(items: T[], params: URLSearchParams) {
+  const limit = Number(params.get('limit') ?? 50)
+  if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
+    return validation([{ field: 'limit', message: 'limit: целое от 1 до 200' }])
+  }
+  const cursor = params.get('cursor')
+  const offset = cursor ? Number(atob(cursor)) : 0
+  if (!Number.isInteger(offset) || offset < 0) {
+    return validation([{ field: 'cursor', message: 'Неверный курсор' }])
+  }
+  const page = items.slice(offset, offset + limit)
+  const next = offset + limit < items.length ? btoa(String(offset + limit)) : null
+  return HttpResponse.json({ items: page, next_cursor: next })
+}
+
 async function readJson<T>(request: Request): Promise<T | null> {
   try {
     return (await request.json()) as T
@@ -380,6 +399,20 @@ export const handlers = [
           cost: '0.0000013475',
         },
       ]
+    }
+    const first = db.functionEvents[id]?.[0]
+    if (first && !db.journalEvents.some((e) => e.function_id === id)) {
+      const fn = db.functions.find((f) => f.id === id)!
+      db.journalEvents.unshift({
+        received_at: iso(Date.parse(first.start_ts) + 200),
+        invocation_id: first.invocation_id,
+        function_id: id,
+        function_name: fn.name,
+        start_ts: first.start_ts,
+        status: 'accepted',
+        reason_code: null,
+        reason: null,
+      })
     }
     const items = (db.functionEvents[id] ?? []).slice(0, limit)
     return HttpResponse.json({ items, next_cursor: null })
@@ -581,18 +614,35 @@ export const handlers = [
   http.get('/v1/events', async ({ request }) => {
     await delay(LATENCY)
     const q = new URL(request.url).searchParams
-    const items = db.journalEvents.filter(
-      (e) =>
+    const { start, end, details } = readPeriod(new URL(request.url), { required: false })
+    if (details.length) return validation(details)
+    const status = q.get('status')
+    if (status && !['accepted', 'duplicate', 'rejected'].includes(status)) {
+      return validation([{ field: 'status', message: 'status: accepted, duplicate или rejected' }])
+    }
+    const items = db.journalEvents.filter((e) => {
+      const at = Date.parse(e.received_at)
+      return (
         (!q.get('function_id') || e.function_id === q.get('function_id')) &&
-        (!q.get('status') || e.status === q.get('status')) &&
-        (!q.get('invocation_id') || e.invocation_id === q.get('invocation_id')),
-    )
-    return HttpResponse.json({ items, next_cursor: null })
+        (!status || e.status === status) &&
+        (!q.get('invocation_id') || e.invocation_id === q.get('invocation_id')) &&
+        (Number.isNaN(start) || at >= start) &&
+        (Number.isNaN(end) || at < end)
+      )
+    })
+    return paginate(items, q)
   }),
 
   // 16. Журнал изменений тарифов
-  http.get('/v1/audit-log', async () => {
+  http.get('/v1/audit-log', async ({ request }) => {
     await delay(LATENCY)
-    return HttpResponse.json({ items: db.auditLog, next_cursor: null })
+    const url = new URL(request.url)
+    const { start, end, details } = readPeriod(url, { required: false })
+    if (details.length) return validation(details)
+    const items = db.auditLog.filter((a) => {
+      const at = Date.parse(a.ts)
+      return (Number.isNaN(start) || at >= start) && (Number.isNaN(end) || at < end)
+    })
+    return paginate(items, url.searchParams)
   }),
 ]
