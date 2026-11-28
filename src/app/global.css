@@ -1,0 +1,19 @@
+:root {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Цифры одной ширины в таблицах и на меняющихся значениях (суммы, счётчики),
+   чтобы при обновлении дашборда колонки не дёргались. */
+td,
+th,
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Идентификаторы вызовов, хэши, curl: моноширинный шрифт из темы. */
+.mono {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.875em;
+}
