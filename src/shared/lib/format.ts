@@ -143,3 +143,17 @@ const dateFormat = new Intl.DateTimeFormat(LOCALE, {
 export function formatDate(iso: string): string {
   return dateFormat.format(new Date(iso))
 }
+
+const timestampFormat = new Intl.DateTimeFormat(LOCALE, {
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  timeZone: 'UTC',
+})
+
+/** Момент события по UTC с секундами, без года: "28 окт., 13:30:02". */
+export function formatTimestamp(iso: string): string {
+  return timestampFormat.format(new Date(iso))
+}

@@ -11,6 +11,7 @@ import {
   formatPercent,
   formatPreciseMoney,
   formatQuantity,
+  formatTimestamp,
 } from './format'
 
 /** Intl ставит неразрывные пробелы; для читаемости тестов заменяем их обычными. */
@@ -94,5 +95,11 @@ describe('дата и время по UTC', () => {
   it('подписывает UTC', () => {
     expect(plain(formatDateTime('2026-12-01T00:00:00.000Z'))).toBe('1 дек. 2026 г., 00:00 UTC')
     expect(plain(formatDate('2026-10-01T00:00:00.000Z'))).toBe('1 окт. 2026 г.')
+  })
+})
+
+describe('formatTimestamp', () => {
+  it('показывает момент события по UTC с секундами', () => {
+    expect(plain(formatTimestamp('2026-10-28T13:30:02.310Z'))).toBe('28 окт., 13:30:02')
   })
 })
