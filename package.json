@@ -22,6 +22,7 @@
     "@mantine/charts": "^9.8.2",
     "@mantine/core": "^9.8.2",
     "@mantine/dates": "^9.8.2",
+    "@mantine/form": "^9.8.2",
     "@mantine/hooks": "^9.8.2",
     "@mantine/notifications": "^9.8.2",
     "@tabler/icons-react": "^3.52.0",
