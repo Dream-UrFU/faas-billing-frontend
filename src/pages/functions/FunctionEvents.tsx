@@ -1,6 +1,7 @@
-import { Badge, Skeleton, Table, Text } from '@mantine/core'
+import { Skeleton, Table, Text } from '@mantine/core'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { endpoints } from '../../shared/api/endpoints'
+import { StatusBadge } from '../../shared/ui/StatusBadge'
 import { formatEventCost, formatInteger, formatTimestamp } from '../../shared/lib/format'
 import type { Period } from '../../shared/lib/period'
 import { LoadMore } from '../../shared/ui/LoadMore'
@@ -45,7 +46,13 @@ export function FunctionEvents({ functionId, period }: FunctionEventsProps) {
 
   return (
     <>
-      <Table.ScrollContainer minWidth={860}>
+      <Table.ScrollContainer
+        minWidth={860}
+        type="native"
+        // В таблице нет ссылок и кнопок: без tabIndex её прокрутку не достать с клавиатуры.
+        tabIndex={0}
+        aria-label="Последние события, прокрутка по горизонтали"
+      >
         <Table>
           <Table.Thead>
             <Table.Tr>
@@ -68,9 +75,9 @@ export function FunctionEvents({ functionId, period }: FunctionEventsProps) {
                 <Table.Td ta="right">{formatInteger(e.duration_ms)}</Table.Td>
                 <Table.Td ta="right">
                   {e.cold_start ? (
-                    <Badge color="blue" variant="light" size="sm">
+                    <StatusBadge color="blue" size="sm">
                       cold {formatInteger(e.init_ms)}
-                    </Badge>
+                    </StatusBadge>
                   ) : (
                     <Text span c="dimmed" size="sm">
                       —
@@ -85,7 +92,7 @@ export function FunctionEvents({ functionId, period }: FunctionEventsProps) {
                   ) : (
                     <Text
                       span
-                      c="red"
+                      c="red.9"
                       size="sm"
                       title="Вызовы с ошибкой тарифицируются как обычные"
                     >

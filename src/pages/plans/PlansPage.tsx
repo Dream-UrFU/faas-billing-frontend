@@ -1,8 +1,9 @@
-import { Anchor, Badge, Button, Paper, Skeleton, Table, Text } from '@mantine/core'
+import { Anchor, Button, Paper, Skeleton, Table, Text } from '@mantine/core'
 import { IconPlus } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { formatDateTime } from '../../shared/lib/format'
+import { StatusBadge } from '../../shared/ui/StatusBadge'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { QueryError } from '../../shared/ui/QueryError'
 import { planQueries } from './queries'
@@ -75,10 +76,10 @@ export function PlansPage() {
                     </Table.Td>
                     <Table.Td>
                       {plan.scheduled_version ? (
-                        <Badge color="blue" variant="light">
+                        <StatusBadge color="blue">
                           v{plan.scheduled_version.version} с{' '}
                           {formatDateTime(plan.scheduled_version.valid_from)}
-                        </Badge>
+                        </StatusBadge>
                       ) : (
                         <Text span c="dimmed" size="sm">
                           нет

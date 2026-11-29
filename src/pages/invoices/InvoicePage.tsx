@@ -1,4 +1,4 @@
-import { Alert, Anchor, Badge, Group, Paper, Select, Skeleton, Stack, Text } from '@mantine/core'
+import { Alert, Anchor, Group, Paper, Select, Skeleton, Stack, Text } from '@mantine/core'
 import { IconInfoCircle } from '@tabler/icons-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
@@ -7,6 +7,7 @@ import { endpoints } from '../../shared/api/endpoints'
 import { formatMonth } from '../../shared/lib/format'
 import { isMonthKey, monthKey, recentMonths } from '../../shared/lib/period'
 import { FreshnessBadge } from '../../shared/ui/FreshnessBadge'
+import { StatusBadge } from '../../shared/ui/StatusBadge'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { Panel } from '../../shared/ui/Panel'
 import { QueryError } from '../../shared/ui/QueryError'
@@ -62,9 +63,9 @@ export function InvoicePage() {
       <Stack gap="lg">
         {data && (
           <Group gap="md">
-            <Badge color={data.status === 'open' ? 'blue' : 'gray'} variant="light" size="lg">
+            <StatusBadge color={data.status === 'open' ? 'blue' : 'gray'} size="lg">
               {data.status === 'open' ? 'Открыт' : 'Закрыт'}
-            </Badge>
+            </StatusBadge>
             <FreshnessBadge updatedAt={data.updated_at} live={isCurrent} />
           </Group>
         )}

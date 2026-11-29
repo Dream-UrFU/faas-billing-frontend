@@ -33,6 +33,8 @@ export function UsageChart({ points }: UsageChartProps) {
         maxBarWidth={24}
         tooltipAnimationDuration={0}
         xAxisProps={{ interval: 'preserveStartEnd', minTickGap: 16 }}
+        // График скрыт от скринридера (рядом таблица), поэтому и фокус в него не нужен.
+        accessibilityLayer={false}
         aria-hidden
       />
       {first && last && (

@@ -1,6 +1,5 @@
 import {
   Anchor,
-  Badge,
   CloseButton,
   Group,
   SegmentedControl,
@@ -16,6 +15,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { endpoints } from '../../shared/api/endpoints'
+import { StatusBadge } from '../../shared/ui/StatusBadge'
 import { formatMonth, formatTimestamp } from '../../shared/lib/format'
 import { recentMonths } from '../../shared/lib/period'
 import { LoadMore } from '../../shared/ui/LoadMore'
@@ -153,9 +153,9 @@ export function EventsTab({ filters, onChange }: EventsTabProps) {
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>Получено, UTC</Table.Th>
+                  <Table.Th>Статус</Table.Th>
                   <Table.Th>invocation_id</Table.Th>
                   <Table.Th>Функция</Table.Th>
-                  <Table.Th>Статус</Table.Th>
                   <Table.Th>Причина</Table.Th>
                 </Table.Tr>
               </Table.Thead>
@@ -166,6 +166,9 @@ export function EventsTab({ filters, onChange }: EventsTabProps) {
                     <Table.Tr key={`${e.received_at}-${e.invocation_id}-${i}`}>
                       <Table.Td style={{ whiteSpace: 'nowrap' }}>
                         {formatTimestamp(e.received_at)}
+                      </Table.Td>
+                      <Table.Td>
+                        <StatusBadge color={badge.color}>{badge.label}</StatusBadge>
                       </Table.Td>
                       <Table.Td>
                         {e.invocation_id === null ? (
@@ -187,7 +190,7 @@ export function EventsTab({ filters, onChange }: EventsTabProps) {
                           </Anchor>
                         )}
                       </Table.Td>
-                      <Table.Td>
+                      <Table.Td style={{ whiteSpace: 'nowrap' }}>
                         <Anchor
                           component={Link}
                           to={`/functions/${e.function_id}`}
@@ -195,11 +198,6 @@ export function EventsTab({ filters, onChange }: EventsTabProps) {
                         >
                           {e.function_name}
                         </Anchor>
-                      </Table.Td>
-                      <Table.Td>
-                        <Badge color={badge.color} variant="light">
-                          {badge.label}
-                        </Badge>
                       </Table.Td>
                       <Table.Td>
                         {e.reason ? (

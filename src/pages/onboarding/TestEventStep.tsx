@@ -90,7 +90,7 @@ export function TestEventStep({ fn, onAnother }: TestEventStepProps) {
             </div>
           </Group>
         ) : events.isError ? (
-          <Text size="sm" c="red">
+          <Text size="sm" c="red.9">
             Не удалось проверить события: {events.error.message}. Проверим ещё раз через пару
             секунд.
           </Text>

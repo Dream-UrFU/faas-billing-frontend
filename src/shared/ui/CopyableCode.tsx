@@ -14,7 +14,12 @@ interface CopyableCodeProps {
 export function CopyableCode({ code, what, block = false }: CopyableCodeProps) {
   return (
     <Box className={classes.root}>
-      <Code block={block} className={block ? classes.block : classes.inline}>
+      <Code
+        block={block}
+        className={block ? classes.block : classes.inline}
+        // Блок прокручивается по горизонтали: без tabIndex с клавиатуры его не прокрутить.
+        {...(block ? { tabIndex: 0, 'aria-label': `Код: ${what}` } : {})}
+      >
         {code}
       </Code>
       <CopyButton value={code} timeout={2000}>

@@ -151,7 +151,7 @@ export function Calculator({ rates }: CalculatorProps) {
             Проверьте нагрузку: вызовов не меньше 1, холодных не больше всех вызовов.
           </Text>
         ) : result.isError ? (
-          <Text size="sm" c="red">
+          <Text size="sm" c="red.9">
             Не удалось посчитать: {result.error.message}
           </Text>
         ) : result.data ? (

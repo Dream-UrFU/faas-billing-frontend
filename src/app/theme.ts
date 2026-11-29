@@ -1,4 +1,4 @@
-import { createTheme, type MantineColorsTuple } from '@mantine/core'
+import { createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core'
 
 /**
  * Временная тема. В Figma пока нет цветовых токенов: вайрфреймы серые,
@@ -43,5 +43,33 @@ export const theme = createTheme({
     Table: {
       defaultProps: { verticalSpacing: 'sm', highlightOnHover: true },
     },
+    // Ссылка отличается от текста не только цветом: подчёркивание всегда (WCAG 1.4.1).
+    Anchor: {
+      defaultProps: { underline: 'always' },
+    },
+    // Цветной заголовок на светлой подложке не проходит 4,5:1 (жёлтый 2,7:1).
+    // Заголовок тёмный, цвет несут иконка и подложка.
+    Alert: {
+      styles: { title: { color: 'var(--mantine-color-ink-9)' } },
+    },
+    // У кнопки закрытия уведомления нет подписи, а описание по умолчанию бледное (3,3:1).
+    Notification: {
+      defaultProps: { closeButtonProps: { 'aria-label': 'Закрыть уведомление' } },
+      styles: { description: { color: 'var(--mantine-color-dimmed)' } },
+    },
   },
+})
+
+/**
+ * Приглушённый текст по умолчанию в Mantine (#868e96) даёт 3,3:1 на белом —
+ * меньше 4,5:1 для обычного текста по WCAG 2.2. Наш серый проходит и на белом
+ * (5,7:1), и на светлых подложках ink-0 и ink-1 (5,3:1 и 4,9:1).
+ */
+export const cssVariablesResolver: CSSVariablesResolver = () => ({
+  variables: {},
+  light: {
+    '--mantine-color-dimmed': '#5f6873',
+    '--mantine-color-placeholder': '#6b7480',
+  },
+  dark: {},
 })

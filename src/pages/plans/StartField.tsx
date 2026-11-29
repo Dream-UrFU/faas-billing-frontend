@@ -59,7 +59,7 @@ export function StartField<T extends RateFormValues>({
         />
       )}
       {form.errors.valid_from && (
-        <Text size="sm" c="red">
+        <Text size="sm" c="red.9">
           {form.errors.valid_from}
         </Text>
       )}

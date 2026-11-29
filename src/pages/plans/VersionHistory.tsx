@@ -1,11 +1,12 @@
-import { Badge, Button, Table, Text, VisuallyHidden } from '@mantine/core'
+import { Button, Table, Text, VisuallyHidden } from '@mantine/core'
 import type { PlanVersion, PlanVersionStatus } from '../../shared/api/types'
+import { StatusBadge } from '../../shared/ui/StatusBadge'
 import { formatDateTime } from '../../shared/lib/format'
 
-const STATUS: Record<PlanVersionStatus, { label: string; color: string; variant: string }> = {
-  scheduled: { label: 'запланирована', color: 'blue', variant: 'light' },
-  active: { label: 'действует', color: 'green', variant: 'light' },
-  archived: { label: 'в архиве', color: 'gray', variant: 'outline' },
+const STATUS: Record<PlanVersionStatus, { label: string; color: string }> = {
+  scheduled: { label: 'запланирована', color: 'blue' },
+  active: { label: 'действует', color: 'green' },
+  archived: { label: 'в архиве', color: 'gray' },
 }
 
 const COLD_START: Record<string, string> = {
@@ -46,9 +47,9 @@ export function VersionHistory({ versions, onUse }: VersionHistoryProps) {
                   <Text span fw={600} mr="xs">
                     v{v.version}
                   </Text>
-                  <Badge color={status.color} variant={status.variant} size="sm">
+                  <StatusBadge color={status.color} size="sm">
                     {status.label}
-                  </Badge>
+                  </StatusBadge>
                 </Table.Td>
                 <Table.Td>{formatDateTime(v.valid_from)}</Table.Td>
                 <Table.Td>

@@ -1,0 +1,20 @@
+/* Значок не сжимается и не обрезает слово: «при…» вместо «принято» прочитать нельзя. */
+.root {
+  flex-shrink: 0;
+  max-width: none;
+  overflow: visible;
+}
+
+.root :global(.mantine-Badge-label) {
+  color: var(--mantine-color-ink-8);
+  font-weight: 600;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
