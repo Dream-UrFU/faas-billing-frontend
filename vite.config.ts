@@ -18,6 +18,8 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: 'jsdom',
+      // e2e/ — тесты Playwright, их запускает npm run e2e.
+      include: ['src/**/*.test.{ts,tsx}'],
       environmentOptions: { jsdom: { url: 'http://localhost/' } },
       // В тестах fetch идёт из Node, ему нужен абсолютный адрес.
       env: { VITE_API_URL: 'http://localhost' },

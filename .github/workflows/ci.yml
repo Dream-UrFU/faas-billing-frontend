@@ -29,3 +29,31 @@ jobs:
 
       - name: Сборка
         run: npm run build
+
+  e2e:
+    name: Сквозные тесты и доступность (Playwright, axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Браузер Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Сквозные тесты
+        run: npm run e2e
+
+      - name: Отчёт при падении
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces
+          path: test-results
+          retention-days: 7
