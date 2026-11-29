@@ -1,13 +1,25 @@
 import { AppShell, Burger, Button, Group, Stack, Text, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPlus } from '@tabler/icons-react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { NAV_ITEMS } from '../nav'
 import classes from './AppLayout.module.css'
 
 /** Шапка с разделами из вайрфреймов W1–W6, на узких экранах — боковое меню. */
 export function AppLayout() {
   const [opened, { toggle, close }] = useDisclosure(false)
+  const { pathname } = useLocation()
+  const shownPath = useRef(pathname)
+
+  // При переходе между экранами переводим фокус на заголовок нового экрана:
+  // иначе скринридер молчит, а фокус остаётся на ссылке в шапке.
+  // Смена только параметров (фильтры) фокус не трогает.
+  useEffect(() => {
+    if (shownPath.current === pathname) return
+    shownPath.current = pathname
+    document.querySelector<HTMLElement>('main h1')?.focus()
+  }, [pathname])
 
   const links = NAV_ITEMS.map((item) => (
     <UnstyledButton
@@ -29,6 +41,9 @@ export function AppLayout() {
       navbar={{ width: 260, breakpoint: 'sm', collapsed: { desktop: true, mobile: !opened } }}
       padding="lg"
     >
+      <a href="#main" className={classes.skip}>
+        Перейти к содержимому
+      </a>
       <AppShell.Header>
         <Group h="100%" px="lg" justify="space-between" wrap="nowrap">
           <Group gap="lg" wrap="nowrap">
@@ -72,7 +87,7 @@ export function AppLayout() {
         </Stack>
       </AppShell.Navbar>
 
-      <AppShell.Main>
+      <AppShell.Main id="main" tabIndex={-1} className={classes.main}>
         <div className={classes.content}>
           <Outlet />
         </div>

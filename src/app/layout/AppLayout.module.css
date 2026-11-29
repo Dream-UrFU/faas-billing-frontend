@@ -29,3 +29,25 @@
   max-width: 1360px;
   margin-inline: auto;
 }
+
+/* Ссылка для клавиатуры: видна только в фокусе, ведёт мимо шапки к содержимому. */
+.skip {
+  position: fixed;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 1000;
+  padding: 8px 12px;
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-ink-6);
+  color: var(--mantine-color-white);
+  font-weight: 600;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+.main:focus {
+  outline: none;
+}
