@@ -9,15 +9,19 @@ export const LINE_LABELS: Record<InvoiceLineType, string> = {
   cold_start: 'Cold start',
 }
 
-/** Единица количества: «1 284 500 вызовов». */
-export const UNIT_LABELS: Record<InvoiceUnit, string> = {
-  call: 'вызовов',
+type PluralForms = Record<'one' | 'few' | 'many', string>
+
+/** Единица количества: «851 вызов», «1 284 500 вызовов». Сокращения не склоняются. */
+export const UNIT_LABELS: Record<InvoiceUnit, string | PluralForms> = {
+  call: { one: 'вызов', few: 'вызова', many: 'вызовов' },
   ms: 'мс',
   gb_second: 'ГБ·с',
   vcpu_second: 'vCPU·с',
-  cold_call: 'холодных стартов',
+  cold_call: { one: 'холодный старт', few: 'холодных старта', many: 'холодных стартов' },
   init_second: 'с инициализации',
 }
+
+const pluralRules = new Intl.PluralRules('ru-RU')
 
 /** Единица ставки: «0,0000002 ₽ / вызов». */
 export const RATE_UNIT_LABELS: Record<InvoiceUnit, string> = {
@@ -45,8 +49,15 @@ export const INTERMEDIATE_LABELS: Record<string, string> = {
   init_billable_ms_sum: 'Оплачиваемая инициализация, мс',
 }
 
-export function unitLabel(unit: string): string {
-  return UNIT_LABELS[unit as InvoiceUnit] ?? unit
+/** Подпись единицы в форме, согласованной с количеством (десятичная строка из API). */
+export function unitLabel(unit: string, quantity: string): string {
+  const label = UNIT_LABELS[unit as InvoiceUnit]
+  if (label === undefined) return unit
+  if (typeof label === 'string') return label
+  const n = Number(quantity)
+  // У дробных количеств в русском родительный падеж единственного числа: «1,5 вызова».
+  const form = Number.isInteger(n) ? pluralRules.select(n) : 'few'
+  return label[form as keyof PluralForms] ?? label.many
 }
 
 export function rateUnitLabel(unit: string): string {

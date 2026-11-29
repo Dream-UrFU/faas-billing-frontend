@@ -72,7 +72,7 @@ export function InvoiceTable({ invoice }: InvoiceTableProps) {
                       {lineLabel(line.type)}
                     </Table.Th>
                     <Table.Td ta="right">
-                      {formatQuantity(line.quantity)} {unitLabel(line.unit)}
+                      {formatQuantity(line.quantity)} {unitLabel(line.unit, line.quantity)}
                     </Table.Td>
                     <Table.Td ta="right">
                       {line.rate ? (
