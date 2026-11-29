@@ -37,7 +37,9 @@ export function TopFunctions({ items }: { items: TopFunction[] }) {
                 </Anchor>
               </Table.Td>
               <Table.Td ta="right">{formatInteger(fn.calls)}</Table.Td>
-              <Table.Td ta="right">{formatPercent(fn.cold_start_pct)}</Table.Td>
+              <Table.Td ta="right">
+                {fn.cold_start_pct === null ? '—' : formatPercent(fn.cold_start_pct)}
+              </Table.Td>
               <Table.Td ta="right">{formatPreciseMoney(fn.cost)}</Table.Td>
             </Table.Tr>
           ))}

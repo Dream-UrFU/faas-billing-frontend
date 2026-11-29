@@ -114,7 +114,8 @@ export interface TopFunction {
   function_id: Id
   name: string
   calls: number
-  cold_start_pct: number
+  /** null, если вызовов нет. */
+  cold_start_pct: number | null
   cost: Decimal
 }
 
