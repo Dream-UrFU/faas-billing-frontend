@@ -9,7 +9,7 @@ const server = setupMockServer()
 
 async function openEditor() {
   const user = userEvent.setup()
-  renderApp(`/plans/${PLAN_STANDARD}`)
+  await renderApp(`/plans/${PLAN_STANDARD}`)
   const callRate = await screen.findByRole('textbox', { name: /Плата за вызов/ })
   await waitFor(() => expect(callRate).toHaveValue('0.0000002'))
   return user
@@ -90,7 +90,7 @@ describe('редактор тарифа W3', () => {
   })
 
   it('неизвестный тариф: понятное сообщение и путь назад', async () => {
-    renderApp('/plans/00000000-0000-0000-0000-000000000000')
+    await renderApp('/plans/00000000-0000-0000-0000-000000000000')
     expect(await screen.findByText(/Такого тарифа нет/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Вернуться к списку тарифов' })).toHaveAttribute(
       'href',
@@ -102,7 +102,7 @@ describe('редактор тарифа W3', () => {
 describe('новый тариф', () => {
   it('создаёт тариф и открывает его редактор', async () => {
     const user = userEvent.setup()
-    const { router } = renderApp('/plans/new')
+    const { router } = await renderApp('/plans/new')
     await user.type(screen.getByRole('textbox', { name: /Название тарифа/ }), 'Economy')
     await user.type(screen.getByRole('textbox', { name: /Плата за вызов/ }), '0.0000001')
     const form = screen.getByRole('region', { name: 'Первая версия' })
@@ -118,7 +118,7 @@ describe('новый тариф', () => {
 
   it('не создаёт тариф без названия и ставок', async () => {
     const user = userEvent.setup()
-    renderApp('/plans/new')
+    await renderApp('/plans/new')
     await user.click(screen.getByRole('button', { name: 'Создать тариф' }))
     expect(screen.getByText('Введите название тарифа')).toBeInTheDocument()
     expect(screen.getAllByText('Укажите ставку, можно 0')).toHaveLength(3)

@@ -7,26 +7,27 @@ setupMockServer()
 
 describe('приложение', () => {
   it('открывает дашборд по умолчанию', async () => {
-    renderApp('/')
-    expect(screen.getByRole('heading', { level: 1, name: 'Дашборд' })).toBeInTheDocument()
+    await renderApp('/')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Дашборд' })).toBeInTheDocument()
     expect(await screen.findByText('1 284 500')).toBeInTheDocument()
   })
 
   it('переходит между разделами и отмечает текущий', async () => {
-    const { router } = renderApp('/')
-    const nav = screen.getAllByRole('navigation', { name: 'Разделы' })[0]!
+    const { router } = await renderApp('/')
+    const nav = (await screen.findAllByRole('navigation', { name: 'Разделы' }))[0]!
     await userEvent.click(within(nav).getByRole('link', { name: 'Тарифы' }))
 
+    // Экран тарифов грузится лениво: ждём заголовок
+    expect(await screen.findByRole('heading', { level: 1, name: 'Тарифы' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/plans')
-    expect(screen.getByRole('heading', { level: 1, name: 'Тарифы' })).toBeInTheDocument()
     expect(within(nav).getByRole('link', { name: 'Тарифы' })).toHaveAttribute(
       'aria-current',
       'page',
     )
   })
 
-  it('показывает 404 на неизвестном адресе', () => {
-    renderApp('/nope')
+  it('показывает 404 на неизвестном адресе', async () => {
+    await renderApp('/nope')
     expect(screen.getByRole('heading', { name: 'Страница не найдена' })).toBeInTheDocument()
   })
 })

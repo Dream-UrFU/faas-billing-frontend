@@ -13,7 +13,7 @@ function region(name: string) {
 
 describe('дашборд W1', () => {
   it('показывает карточки сводки', async () => {
-    renderApp('/?month=2026-10')
+    await renderApp('/?month=2026-10')
     expect(await screen.findByText('1 284 500')).toBeInTheDocument()
     expect(screen.getByText('+12 % к прошлому периоду')).toBeInTheDocument()
     expect(screen.getByText('2,26 ₽')).toBeInTheDocument()
@@ -22,7 +22,7 @@ describe('дашборд W1', () => {
   })
 
   it('раскладывает стоимость на пять частей с долями', async () => {
-    renderApp('/?month=2026-10')
+    await renderApp('/?month=2026-10')
     const structure = region('Структура стоимости')
     const items = await within(structure).findAllByRole('listitem')
     // Intl ставит неразрывные пробелы: сводим их к обычным.
@@ -36,7 +36,7 @@ describe('дашборд W1', () => {
   })
 
   it('показывает топ функций со ссылками на детализацию', async () => {
-    renderApp('/?month=2026-10')
+    await renderApp('/?month=2026-10')
     const top = region('Топ функций по стоимости')
     const link = await within(top).findByRole('link', { name: 'resize-image' })
     expect(link).toHaveAttribute('href', `/functions/${FN_RESIZE}`)
@@ -44,7 +44,7 @@ describe('дашборд W1', () => {
   })
 
   it('кладёт таблицу дней для скринридера рядом с графиком', async () => {
-    renderApp('/?month=2026-10')
+    await renderApp('/?month=2026-10')
     const table = await within(region('Потребление по дням')).findByRole('table', {
       name: 'Вызовы и стоимость по дням',
     })
@@ -53,7 +53,7 @@ describe('дашборд W1', () => {
   })
 
   it('с выбранной функцией прячет топ: эндпоинт не умеет фильтровать по функции', async () => {
-    renderApp(`/?month=2026-10&function=${FN_RESIZE}`)
+    await renderApp(`/?month=2026-10&function=${FN_RESIZE}`)
     expect(await screen.findByText('1 284 500')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Топ функций по стоимости' })).toBeNull()
   })
@@ -67,7 +67,7 @@ describe('дашборд W1', () => {
         ),
       ),
     )
-    renderApp('/?month=2026-10')
+    await renderApp('/?month=2026-10')
     expect(await screen.findByText('Не удалось загрузить сводку')).toBeInTheDocument()
     expect(screen.getByText('БД недоступна')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Повторить' })).toBeInTheDocument()
@@ -78,13 +78,13 @@ describe('дашборд W1', () => {
   })
 
   it('неверный месяц в адресе заменяется текущим', async () => {
-    renderApp('/?month=2099-01')
+    await renderApp('/?month=2099-01')
     expect(await screen.findByText(/^Потребление и начисления за/)).not.toHaveTextContent('2099')
   })
 })
 
 describe('share', () => {
-  it('считает долю и не делит на ноль', () => {
+  it('считает долю и не делит на ноль', async () => {
     expect(share('0.2569', '2.2572')).toBeCloseTo(11.38, 2)
     expect(share('0.0000', '0.0000')).toBe(0)
   })

@@ -22,7 +22,7 @@ const event: FunctionEvent = {
 
 async function createFunction(name: string) {
   const user = userEvent.setup()
-  renderApp('/functions/new')
+  await renderApp('/functions/new')
   // Ждём, пока подставится тариф по умолчанию
   await waitFor(() =>
     expect(screen.getByRole('combobox', { name: /Тариф/ })).toHaveValue('Standard v3'),

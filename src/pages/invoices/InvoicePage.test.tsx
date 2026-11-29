@@ -10,7 +10,7 @@ const text = (el: Element) => el.textContent?.replace(/\s+/g, ' ').trim()
 
 describe('счёт W5', () => {
   it('показывает строки по версии тарифа и итог, который с ними сходится', async () => {
-    renderApp('/invoices/2026-10')
+    await renderApp('/invoices/2026-10')
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Счёт за октябрь 2026' }),
     ).toBeInTheDocument()
@@ -34,14 +34,14 @@ describe('счёт W5', () => {
   })
 
   it('закрытый месяц предупреждает, что счёт ещё может измениться', async () => {
-    renderApp('/invoices/2026-10')
+    await renderApp('/invoices/2026-10')
     expect(await screen.findByText('Закрыт')).toBeInTheDocument()
     expect(screen.getByText(/опозданием до 30 дней/)).toBeInTheDocument()
   })
 
   it('раскрывает строку до аудита расчёта', async () => {
     const user = userEvent.setup()
-    renderApp('/invoices/2026-10')
+    await renderApp('/invoices/2026-10')
     const button = await screen.findByRole('button', { name: 'Аудит строки «Память»' })
     expect(button).toHaveAttribute('aria-expanded', 'false')
 
@@ -67,12 +67,12 @@ describe('счёт W5', () => {
   })
 
   it('пустой месяц: понятное сообщение', async () => {
-    renderApp('/invoices/2026-05')
+    await renderApp('/invoices/2026-05')
     expect(await screen.findByText(/За май 2026 вызовов не было/)).toBeInTheDocument()
   })
 
   it('месяц из будущего в адресе заменяется текущим', async () => {
-    renderApp('/invoices/2999-01')
+    await renderApp('/invoices/2999-01')
     expect(await screen.findByRole('heading', { level: 1 })).not.toHaveTextContent('2999')
   })
 })

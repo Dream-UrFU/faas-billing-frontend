@@ -10,7 +10,7 @@ const text = (el: Element) => el.textContent?.replace(/\s+/g, ' ').trim() ?? ''
 
 describe('список функций', () => {
   it('показывает функции от новых к старым со ссылками на детализацию и тариф', async () => {
-    renderApp('/functions')
+    await renderApp('/functions')
     const table = await screen.findByRole('table')
     const rows = within(table).getAllByRole('row').slice(1)
     expect(rows.map(text)).toEqual([
@@ -30,7 +30,7 @@ describe('список функций', () => {
 
   it('пустой список ведёт к подключению', async () => {
     server.use(http.get('/v1/functions', () => HttpResponse.json({ items: [], next_cursor: null })))
-    renderApp('/functions')
+    await renderApp('/functions')
     expect(await screen.findByText(/Функций пока нет/)).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Подключить функцию' }).length).toBeGreaterThan(0)
   })
@@ -38,7 +38,7 @@ describe('список функций', () => {
 
 describe('детализация функции W2', () => {
   it('показывает карточки, график и последние события', async () => {
-    renderApp(`/functions/${FN_RESIZE}`)
+    await renderApp(`/functions/${FN_RESIZE}`)
     expect(
       await screen.findByRole('heading', { level: 1, name: 'resize-image' }),
     ).toBeInTheDocument()
@@ -61,14 +61,14 @@ describe('детализация функции W2', () => {
   })
 
   it('отмечает холодный старт', async () => {
-    renderApp(`/functions/${FN_RESIZE}`)
+    await renderApp(`/functions/${FN_RESIZE}`)
     const events = await screen.findByRole('region', { name: 'Последние события' })
     await within(events).findByRole('table')
     expect(within(events).getAllByText(/^cold \d+$/).length).toBeGreaterThan(0)
   })
 
   it('ведёт в журнал и на дашборд с фильтром по функции', async () => {
-    renderApp(`/functions/${FN_RESIZE}?month=2026-10`)
+    await renderApp(`/functions/${FN_RESIZE}?month=2026-10`)
     const events = await screen.findByRole('region', { name: 'Последние события' })
     expect(within(events).getByRole('link', { name: 'Дубли и отказы в журнале' })).toHaveAttribute(
       'href',
@@ -81,7 +81,7 @@ describe('детализация функции W2', () => {
   })
 
   it('за октябрь показывает события из примера контракта', async () => {
-    renderApp(`/functions/${FN_RESIZE}?month=2026-10`)
+    await renderApp(`/functions/${FN_RESIZE}?month=2026-10`)
     const events = await screen.findByRole('region', { name: 'Последние события' })
     const table = await within(events).findByRole('table')
     await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(3))
@@ -90,12 +90,12 @@ describe('детализация функции W2', () => {
   })
 
   it('неизвестная функция: понятное сообщение', async () => {
-    renderApp('/functions/00000000-0000-0000-0000-000000000000')
+    await renderApp('/functions/00000000-0000-0000-0000-000000000000')
     expect(await screen.findByText(/Такой функции нет/)).toBeInTheDocument()
   })
 
   it('месяц берётся из адреса', async () => {
-    renderApp(`/functions/${FN_RESIZE}?month=2026-10`)
+    await renderApp(`/functions/${FN_RESIZE}?month=2026-10`)
     expect(await screen.findByRole('combobox', { name: 'Месяц' })).toHaveValue('октябрь 2026')
   })
 })
