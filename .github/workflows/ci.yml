@@ -104,12 +104,12 @@ jobs:
         run: rsync -az --delete --exclude=.git ./ "server:$FRONTEND_PATH/"
 
       # flock: фронтенд и бэкенд не пересобираются одновременно.
-      # --wait: шаг падает, если ui не стал healthy.
+      # --wait: шаг падает, если ui не стал healthy. --no-deps: api и воркер не трогаем.
       - name: Пересборка и перезапуск
         run: |
           ssh server "cd '$BACKEND_PATH' && flock /tmp/faas-billing-deploy.lock \
             docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env \
-            up -d --build --wait ui"
+            up -d --build --wait --no-deps ui"
 
       # Проверка через Traefik на самом сервере: не зависит от DNS и сертификата.
       - name: Проверка
