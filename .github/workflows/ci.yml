@@ -1,13 +1,24 @@
-name: CI
+name: CI/CD
+
+# Проверки на каждый pull request и пуш в main. Пуш в main после зелёных проверок
+# выкатывается на сервер: код копируется rsync, сервис ui пересобирается docker compose
+# из каталога бэкенда (там deploy/docker-compose.prod.yml).
+# Секреты и переменные репозитория:
+#   secrets.DEPLOY_SSH_KEY      закрытый ключ пользователя deploy на сервере
+#   secrets.DEPLOY_KNOWN_HOSTS  ключи сервера (ssh-keyscan), чтобы не доверять первому ответу
+#   vars.DEPLOY_HOST, vars.DEPLOY_USER, vars.DEPLOY_DOMAIN,
+#   vars.DEPLOY_FRONTEND_PATH, vars.DEPLOY_BACKEND_PATH
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Новый пуш в pull request отменяет старую проверку, а деплой не прерывается на середине.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -57,3 +68,51 @@ jobs:
           name: playwright-traces
           path: test-results
           retention-days: 7
+
+  deploy:
+    name: Деплой на сервер
+    needs: [check, e2e]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      FRONTEND_PATH: ${{ vars.DEPLOY_FRONTEND_PATH }}
+      BACKEND_PATH: ${{ vars.DEPLOY_BACKEND_PATH }}
+      DOMAIN: ${{ vars.DEPLOY_DOMAIN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: SSH-доступ к серверу
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          SSH_USER: ${{ vars.DEPLOY_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host server\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n' \
+            "$HOST" "$SSH_USER" > ~/.ssh/config
+
+      - name: Код на сервер
+        run: rsync -az --delete --exclude=.git ./ "server:$FRONTEND_PATH/"
+
+      # flock: фронтенд и бэкенд не пересобираются одновременно.
+      # --wait: шаг падает, если ui не стал healthy.
+      - name: Пересборка и перезапуск
+        run: |
+          ssh server "cd '$BACKEND_PATH' && flock /tmp/faas-billing-deploy.lock \
+            docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env \
+            up -d --build --wait ui"
+
+      # Проверка через Traefik на самом сервере: не зависит от DNS и сертификата.
+      - name: Проверка
+        run: |
+          ssh server "curl -fsSk --retry 5 --retry-delay 3 --retry-all-errors \
+            --resolve '$DOMAIN:443:127.0.0.1' 'https://$DOMAIN/' -o /dev/null"
+          echo "Выкачено: https://$DOMAIN"

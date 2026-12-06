@@ -45,7 +45,7 @@ docker build -t faas-billing-ui .
 | `npm run lint`    | линтер oxlint (`lint:fix` — с исправлениями)                   |
 | `npm run format`  | форматирование Prettier                                        |
 
-Перед коммитом прогоняйте `npm run check`. CI в GitHub Actions на каждый пуш в `main` и на pull request запускает проверки, сборку и сквозные тесты. Перед первым `npm run e2e` поставьте браузер: `npx playwright install chromium`.
+Перед коммитом прогоняйте `npm run check`. CI в GitHub Actions на каждый пуш в `main` и на pull request запускает проверки, сборку и сквозные тесты. Пуш в `main` после зелёных проверок выкатывается на сервер: код копируется туда rsync, сервис `ui` пересобирается через `docker compose` бэкенда (подробнее в README [faas-billing](https://github.com/Dream-UrFU/faas-billing)). Перед первым `npm run e2e` поставьте браузер: `npx playwright install chromium`.
 
 ## Стек
 
