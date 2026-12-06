@@ -1,3 +1,4 @@
+import { currentActor } from '../session/session'
 import { api } from './client'
 import type {
   AuditLogEntry,
@@ -42,7 +43,7 @@ export interface OptionalPeriod {
   to?: IsoDateTime
 }
 
-/** Кто выполняет запрос (заголовок X-Actor). Без него бэкенд пишет `operator`. */
+/** Кто выполняет запрос (заголовок X-Actor). По умолчанию — имя из переключателя ролей в шапке. */
 export interface Mutation {
   actor?: string
 }
@@ -69,7 +70,7 @@ export const endpoints = {
   // Функции W2, W4
   functions: (p: PageParams = {}, signal?: AbortSignal) =>
     api.get<Page<FaasFunction>>('/v1/functions', { ...p }, signal), // 4
-  createFunction: (body: CreateFunctionRequest, { actor }: Mutation = {}) =>
+  createFunction: (body: CreateFunctionRequest, { actor = currentActor() }: Mutation = {}) =>
     api.post<CreatedFunction>('/v1/functions', body, { actor }), // 5
   /** Для статуса «событие получено» в W4: limit=1, непустой items — событие обработано. */
   functionEvents: (fnId: Id, p: PageParams & OptionalPeriod = {}, signal?: AbortSignal) =>
@@ -80,12 +81,15 @@ export const endpoints = {
 
   // Тарифы W3
   plans: (signal?: AbortSignal) => api.get<{ items: Plan[] }>('/v1/plans', undefined, signal), // 7
-  createPlan: (body: CreatePlanRequest, { actor }: Mutation = {}) =>
+  createPlan: (body: CreatePlanRequest, { actor = currentActor() }: Mutation = {}) =>
     api.post<CreatedPlan>('/v1/plans', body, { actor }), // 8
   planVersions: (planId: Id, signal?: AbortSignal) =>
     api.get<{ items: PlanVersion[] }>(`/v1/plans/${id(planId)}/versions`, undefined, signal), // 9
-  createPlanVersion: (planId: Id, body: CreatePlanVersionRequest, { actor }: Mutation = {}) =>
-    api.post<PlanVersion>(`/v1/plans/${id(planId)}/versions`, body, { actor }), // 10
+  createPlanVersion: (
+    planId: Id,
+    body: CreatePlanVersionRequest,
+    { actor = currentActor() }: Mutation = {},
+  ) => api.post<PlanVersion>(`/v1/plans/${id(planId)}/versions`, body, { actor }), // 10
   calculate: (body: CalculateRequest, signal?: AbortSignal) =>
     api.post<CalculateResponse>('/v1/plans/calculate', body, { signal }), // 12
 

@@ -2,15 +2,25 @@ import { AppShell, Burger, Button, Group, Stack, Text, UnstyledButton } from '@m
 import { useDisclosure } from '@mantine/hooks'
 import { IconPlus } from '@tabler/icons-react'
 import { useEffect, useRef } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
+import { canOpen, homeOf, useRole } from '../../shared/session/roles'
 import { NAV_ITEMS } from '../nav'
+import { RoleRestricted } from '../RoleRestricted'
 import classes from './AppLayout.module.css'
+import { RoleSwitcher } from './RoleSwitcher'
 
-/** Шапка с разделами из вайрфреймов W1–W6, на узких экранах — боковое меню. */
+const SECTIONS = NAV_ITEMS.map((i) => i.to)
+
+/**
+ * Шапка с разделами из вайрфреймов W1–W6, на узких экранах — боковое меню.
+ * Разделы и кнопка подключения зависят от роли из переключателя.
+ */
 export function AppLayout() {
   const [opened, { toggle, close }] = useDisclosure(false)
   const { pathname } = useLocation()
   const shownPath = useRef(pathname)
+  const role = useRole()
+  const allowed = canOpen(role.id, pathname, SECTIONS)
 
   // При переходе между экранами переводим фокус на заголовок нового экрана:
   // иначе скринридер молчит, а фокус остаётся на ссылке в шапке.
@@ -21,7 +31,7 @@ export function AppLayout() {
     document.querySelector<HTMLElement>('main h1')?.focus()
   }, [pathname])
 
-  const links = NAV_ITEMS.map((item) => (
+  const links = NAV_ITEMS.filter((item) => role.sections.includes(item.to)).map((item) => (
     <UnstyledButton
       key={item.to}
       component={NavLink}
@@ -61,35 +71,48 @@ export function AppLayout() {
               {links}
             </Group>
           </Group>
-          <Button
-            component={Link}
-            to="/functions/new"
-            variant="default"
-            leftSection={<IconPlus size={16} stroke={1.75} aria-hidden />}
-            visibleFrom="xs"
-          >
-            Подключить функцию
-          </Button>
+          <Group gap="sm" wrap="nowrap">
+            {role.canConnect && (
+              <Button
+                component={Link}
+                to="/functions/new"
+                variant="default"
+                leftSection={<IconPlus size={16} stroke={1.75} aria-hidden />}
+                visibleFrom="md"
+              >
+                Подключить функцию
+              </Button>
+            )}
+            <RoleSwitcher />
+          </Group>
         </Group>
       </AppShell.Header>
 
       <AppShell.Navbar p="md" hiddenFrom="sm">
         <Stack component="nav" aria-label="Разделы" gap={4}>
           {links}
-          <UnstyledButton
-            component={NavLink}
-            to="/functions/new"
-            className={classes.link}
-            onClick={close}
-          >
-            Подключить функцию
-          </UnstyledButton>
+          {role.canConnect && (
+            <UnstyledButton
+              component={NavLink}
+              to="/functions/new"
+              className={classes.link}
+              onClick={close}
+            >
+              Подключить функцию
+            </UnstyledButton>
+          )}
         </Stack>
       </AppShell.Navbar>
 
       <AppShell.Main id="main" tabIndex={-1} className={classes.main}>
         <div className={classes.content}>
-          <Outlet />
+          {allowed ? (
+            <Outlet />
+          ) : pathname === '/' ? (
+            <Navigate to={homeOf(role.id)} replace />
+          ) : (
+            <RoleRestricted />
+          )}
         </div>
       </AppShell.Main>
     </AppShell>

@@ -4,12 +4,14 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { endpoints } from '../../shared/api/endpoints'
 import { formatDate } from '../../shared/lib/format'
+import { useRole } from '../../shared/session/roles'
 import { LoadMore } from '../../shared/ui/LoadMore'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { QueryError } from '../../shared/ui/QueryError'
 
 /** Раздел «Функции»: список подключённых функций (эндпоинт 4), от новых к старым. */
 export function FunctionsPage() {
+  const { canConnect } = useRole()
   const list = useInfiniteQuery({
     queryKey: ['functions', 'pages'],
     queryFn: ({ pageParam, signal }) =>
@@ -25,13 +27,15 @@ export function FunctionsPage() {
         title="Функции"
         description="Функции, которые присылают события вызовов в биллинг"
         actions={
-          <Button
-            component={Link}
-            to="/functions/new"
-            leftSection={<IconPlus size={16} stroke={1.75} aria-hidden />}
-          >
-            Подключить функцию
-          </Button>
+          canConnect && (
+            <Button
+              component={Link}
+              to="/functions/new"
+              leftSection={<IconPlus size={16} stroke={1.75} aria-hidden />}
+            >
+              Подключить функцию
+            </Button>
+          )
         }
       />
 
@@ -45,10 +49,16 @@ export function FunctionsPage() {
         <Skeleton h={200} radius="md" aria-hidden />
       ) : items.length === 0 ? (
         <Paper withBorder p="xl">
-          <Text mb="md">Функций пока нет. Подключите первую, и сюда начнут приходить вызовы.</Text>
-          <Button component={Link} to="/functions/new">
-            Подключить функцию
-          </Button>
+          <Text mb={canConnect ? 'md' : 0}>
+            {canConnect
+              ? 'Функций пока нет. Подключите первую, и сюда начнут приходить вызовы.'
+              : 'Функций пока нет.'}
+          </Text>
+          {canConnect && (
+            <Button component={Link} to="/functions/new">
+              Подключить функцию
+            </Button>
+          )}
         </Paper>
       ) : (
         <Paper withBorder p="md">

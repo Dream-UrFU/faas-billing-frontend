@@ -3,6 +3,7 @@ import { IconPlus } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { formatDateTime } from '../../shared/lib/format'
+import { useRole } from '../../shared/session/roles'
 import { StatusBadge } from '../../shared/ui/StatusBadge'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { QueryError } from '../../shared/ui/QueryError'
@@ -11,6 +12,7 @@ import { planQueries } from './queries'
 /** Список тарифных планов. Редактор версии — по клику на план (W3). */
 export function PlansPage() {
   const plans = useQuery(planQueries.list())
+  const { canEditPlans } = useRole()
 
   return (
     <>
@@ -18,13 +20,15 @@ export function PlansPage() {
         title="Тарифы"
         description="Цена меняется только новой версией: прошлые вызовы считаются по старой"
         actions={
-          <Button
-            component={Link}
-            to="/plans/new"
-            leftSection={<IconPlus size={16} stroke={1.75} aria-hidden />}
-          >
-            Создать тариф
-          </Button>
+          canEditPlans && (
+            <Button
+              component={Link}
+              to="/plans/new"
+              leftSection={<IconPlus size={16} stroke={1.75} aria-hidden />}
+            >
+              Создать тариф
+            </Button>
+          )
         }
       />
 
@@ -38,10 +42,14 @@ export function PlansPage() {
         <Skeleton h={160} radius="md" aria-hidden />
       ) : plans.data.items.length === 0 ? (
         <Paper withBorder p="xl">
-          <Text mb="md">Тарифов пока нет. Без тарифа функцию не подключить.</Text>
-          <Button component={Link} to="/plans/new">
-            Создать первый тариф
-          </Button>
+          <Text mb={canEditPlans ? 'md' : 0}>
+            Тарифов пока нет. Без тарифа функцию не подключить.
+          </Text>
+          {canEditPlans && (
+            <Button component={Link} to="/plans/new">
+              Создать первый тариф
+            </Button>
+          )}
         </Paper>
       ) : (
         <Paper withBorder>

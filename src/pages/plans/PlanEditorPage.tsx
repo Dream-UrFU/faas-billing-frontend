@@ -1,4 +1,4 @@
-import { Alert, Anchor, Button, Grid, Group, Skeleton, Stack, Text } from '@mantine/core'
+import { Alert, Anchor, Button, Fieldset, Grid, Group, Skeleton, Stack, Text } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { notifications } from '@mantine/notifications'
 import { IconCalendarClock } from '@tabler/icons-react'
@@ -8,10 +8,12 @@ import { Link, useParams } from 'react-router'
 import { ApiError } from '../../shared/api/client'
 import { endpoints } from '../../shared/api/endpoints'
 import { formatDateTime } from '../../shared/lib/format'
+import { useRole } from '../../shared/session/roles'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { Panel } from '../../shared/ui/Panel'
 import { QueryError } from '../../shared/ui/QueryError'
 import { Calculator } from './Calculator'
+import classes from './PlanEditorPage.module.css'
 import { planQueries } from './queries'
 import {
   changedFields,
@@ -31,10 +33,12 @@ import { VersionHistory } from './VersionHistory'
 /**
  * W3. Редактор тарифного плана. Версии неизменяемы: форма всегда создаёт
  * новую версию (POST /v1/plans/{id}/versions), прошлые счета не пересчитываются.
+ * Роли без права менять тарифы видят ставки действующей версии только для чтения.
  */
 export function PlanEditorPage() {
   const { id = '' } = useParams()
   const queryClient = useQueryClient()
+  const { canEditPlans } = useRole()
   const plans = useQuery(planQueries.list())
   const versions = useQuery(planQueries.versions(id))
 
@@ -136,8 +140,9 @@ export function PlanEditorPage() {
         <Grid gap="lg" align="flex-start">
           <Grid.Col span={{ base: 12, lg: 7 }}>
             <Panel
-              title="Новая версия"
+              title={canEditPlans ? 'Новая версия' : 'Действующие ставки'}
               aside={
+                canEditPlans &&
                 base && (
                   <Text size="sm" c="dimmed">
                     {changed.size
@@ -149,6 +154,19 @@ export function PlanEditorPage() {
             >
               {versions.isPending ? (
                 <Skeleton h={420} aria-hidden />
+              ) : !canEditPlans ? (
+                base ? (
+                  <Fieldset
+                    variant="unstyled"
+                    disabled
+                    className={classes.readOnly}
+                    aria-label={`Ставки версии v${base.version}, только просмотр`}
+                  >
+                    <RatesFields form={form} base={base} />
+                  </Fieldset>
+                ) : (
+                  <Text c="dimmed">У тарифа ещё нет версий.</Text>
+                )
               ) : (
                 <form onSubmit={form.onSubmit((values) => create.mutate(values))} noValidate>
                   <Stack gap="xl">
@@ -190,10 +208,14 @@ export function PlanEditorPage() {
           ) : (
             <VersionHistory
               versions={items}
-              onUse={(v) => {
-                form.setValues(fromVersion(v))
-                notifications.show({ message: `В форму подставлены ставки v${v.version}` })
-              }}
+              onUse={
+                canEditPlans
+                  ? (v) => {
+                      form.setValues(fromVersion(v))
+                      notifications.show({ message: `В форму подставлены ставки v${v.version}` })
+                    }
+                  : undefined
+              }
             />
           )}
         </Panel>

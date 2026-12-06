@@ -1,0 +1,27 @@
+/*
+ * Ставки для ролей, которые тариф только смотрят. Поля заблокированы, но читаться
+ * должны как обычный текст, а не как бледная недоступная форма.
+ */
+.readOnly {
+  :global(.mantine-Input-input:disabled),
+  :global(.mantine-Radio-radio:disabled) {
+    opacity: 1;
+    color: var(--mantine-color-text);
+    cursor: default;
+  }
+
+  :global(.mantine-Input-required),
+  :global(.mantine-InputWrapper-required) {
+    display: none;
+  }
+
+  :global(.mantine-Radio-label) {
+    color: var(--mantine-color-text);
+    cursor: default;
+  }
+
+  :global(.mantine-Radio-description) {
+    color: var(--mantine-color-dimmed);
+    cursor: default;
+  }
+}

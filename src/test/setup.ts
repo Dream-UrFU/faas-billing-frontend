@@ -1,8 +1,13 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
+import { resetSession } from '../shared/session/session'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+  resetSession()
+})
 
 // Экраны грузятся лениво, а моки отвечают с задержкой: секунды по умолчанию мало на медленном CI.
 configure({ asyncUtilTimeout: 3000 })

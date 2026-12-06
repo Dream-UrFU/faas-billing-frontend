@@ -17,8 +17,8 @@ const COLD_START: Record<string, string> = {
 
 interface VersionHistoryProps {
   versions: PlanVersion[]
-  /** Подставить ставки версии в форму. */
-  onUse: (version: PlanVersion) => void
+  /** Подставить ставки версии в форму. Нет — колонки с действием нет (роль только смотрит). */
+  onUse?: (version: PlanVersion) => void
 }
 
 /** «История версий»: от новой к старой, версии неизменяемы. */
@@ -33,9 +33,11 @@ export function VersionHistory({ versions, onUse }: VersionHistoryProps) {
             <Table.Th>Округление</Table.Th>
             <Table.Th>Cold start</Table.Th>
             <Table.Th>Создал</Table.Th>
-            <Table.Th>
-              <VisuallyHidden>Действие</VisuallyHidden>
-            </Table.Th>
+            {onUse && (
+              <Table.Th>
+                <VisuallyHidden>Действие</VisuallyHidden>
+              </Table.Th>
+            )}
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -57,11 +59,13 @@ export function VersionHistory({ versions, onUse }: VersionHistoryProps) {
                 </Table.Td>
                 <Table.Td>{COLD_START[v.cold_start_policy] ?? v.cold_start_policy}</Table.Td>
                 <Table.Td>{v.created_by}</Table.Td>
-                <Table.Td ta="right">
-                  <Button size="compact-sm" variant="subtle" onClick={() => onUse(v)}>
-                    Взять ставки v{v.version}
-                  </Button>
-                </Table.Td>
+                {onUse && (
+                  <Table.Td ta="right">
+                    <Button size="compact-sm" variant="subtle" onClick={() => onUse(v)}>
+                      Взять ставки v{v.version}
+                    </Button>
+                  </Table.Td>
+                )}
               </Table.Tr>
             )
           })}
