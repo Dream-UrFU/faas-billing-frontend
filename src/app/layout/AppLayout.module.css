@@ -1,4 +1,7 @@
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--mantine-color-text);
   text-decoration: none;
   white-space: nowrap;

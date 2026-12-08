@@ -22,7 +22,7 @@ interface CostStructureProps {
 export function CostStructure({ breakdown, total }: CostStructureProps) {
   return (
     <Stack gap="sm" component="ul" p={0} m={0} style={{ listStyle: 'none' }}>
-      {COST_PARTS.map(({ key, label }) => {
+      {COST_PARTS.map(({ key, label, color }) => {
         const pct = share(breakdown[key], total)
         return (
           <li key={key}>
@@ -37,7 +37,7 @@ export function CostStructure({ breakdown, total }: CostStructureProps) {
             </Group>
             <Progress
               value={pct}
-              color="ink.6"
+              color={color}
               size="sm"
               aria-label={`${label}: ${formatPercent(pct)}`}
             />

@@ -4,6 +4,7 @@ import { IconPlus } from '@tabler/icons-react'
 import { useEffect, useRef } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { canOpen, homeOf, useRole } from '../../shared/session/roles'
+import { Logo } from '../../shared/ui/Logo'
 import { NAV_ITEMS } from '../nav'
 import { RoleRestricted } from '../RoleRestricted'
 import classes from './AppLayout.module.css'
@@ -65,6 +66,7 @@ export function AppLayout() {
               aria-label={opened ? 'Закрыть меню' : 'Открыть меню'}
             />
             <Text component={Link} to="/" fw={700} size="lg" className={classes.brand}>
+              <Logo />
               FaaS Billing
             </Text>
             <Group component="nav" aria-label="Разделы" gap={4} visibleFrom="sm" wrap="nowrap">

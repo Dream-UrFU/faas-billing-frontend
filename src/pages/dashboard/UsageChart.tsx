@@ -2,6 +2,7 @@ import { BarChart } from '@mantine/charts'
 import { Skeleton, Text, VisuallyHidden } from '@mantine/core'
 import type { UsagePoint } from '../../shared/api/types'
 import { formatDay, formatInteger, formatPreciseMoney } from '../../shared/lib/format'
+import { CALLS_COLOR } from './costParts'
 
 interface UsageChartProps {
   points: UsagePoint[]
@@ -26,7 +27,7 @@ export function UsageChart({ points }: UsageChartProps) {
         h={240}
         data={data}
         dataKey="day"
-        series={[{ name: 'calls', label: 'Вызовы', color: 'ink.4' }]}
+        series={[{ name: 'calls', label: 'Вызовы', color: CALLS_COLOR }]}
         valueFormatter={formatInteger}
         tickLine="none"
         gridAxis="x"
